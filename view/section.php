@@ -62,7 +62,7 @@
                 <article class="section-card">
                     <div class="section-card-head">
                         <p class="section-card-eyebrow">
-                            <?= V2H($section_index + 1) ?><span class="sep">・</span>全<?= V2H(count($question_ids)) ?>問
+                            <span>Section　</span><?= V2H($section_index + 1) ?><span class="sep">・</span>全<?= V2H(count($question_ids)) ?>問
                             <?php foreach ($section_categories[$section_id] ?? [] as $suuri): ?>
                                 <?php
                                     $cat_class = 'cat-1';

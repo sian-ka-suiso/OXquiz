@@ -661,6 +661,66 @@ function getClasses($teacher_id = ""){
     }
 }
 //**************************************************
+// 現在の回答状況取得（Excel出力 2枚目のシート用）
+// クラスの学生 × チャプター内の全問を組み合わせ、回答状況を付ける
+// 未回答の問は status などが NULL になる（LEFT JOIN）
+// 並び順：アカウントID → 節の表示順 → 問の表示順
+//**************************************************
+function getChapterAnswerStatus(int $class_id, int $chapter_id){
+    $pdo = db_connect();
+    try {
+        $sSql  = "SELECT u.id AS user_id, u.email, u.user_name, ";
+        $sSql .= "s.id AS section_id, s.name AS section_name, q.id AS question_id, ";
+        $sSql .= "uqs.status, uqs.attempt_count, uqs.last_answered_at ";
+        $sSql .= "FROM user_table u ";
+        $sSql .= "CROSS JOIN question_table q ";
+        $sSql .= "JOIN section_table s ON s.id = q.section_id ";
+        $sSql .= "LEFT JOIN user_question_status uqs ON uqs.user_id = u.id AND uqs.question_id = q.id ";
+        $sSql .= "WHERE u.class_id = :class_id AND u.is_admin = 0 AND u.is_teacher = 0 ";
+        $sSql .= "AND s.chapter_id = :chapter_id ";
+        $sSql .= "ORDER BY u.id ASC, s.order_number ASC, s.id ASC, q.order_number ASC, q.id ASC";
+
+        $stmh = $pdo->prepare($sSql);
+        $stmh->bindValue(':class_id',   $class_id,   PDO::PARAM_INT);
+        $stmh->bindValue(':chapter_id', $chapter_id, PDO::PARAM_INT);
+        $stmh->execute();
+        return $stmh->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $Exception) {
+        dbError(__FUNCTION__, $Exception);
+        return [];
+    }
+}
+//**************************************************
+// 初回の解答取得（Excel出力 3枚目のシート用）
+// 組み合わせ方・並び順は getChapterAnswerStatus と同じ
+// 未回答の問は is_correct などが NULL になる（LEFT JOIN）
+//**************************************************
+function getChapterFirstAnswers(int $class_id, int $chapter_id){
+    $pdo = db_connect();
+    try {
+        $sSql  = "SELECT u.id AS user_id, u.email, u.user_name, ";
+        $sSql .= "s.id AS section_id, s.name AS section_name, q.id AS question_id, ";
+        $sSql .= "fa.is_correct, fa.answered_at ";
+        $sSql .= "FROM user_table u ";
+        $sSql .= "CROSS JOIN question_table q ";
+        $sSql .= "JOIN section_table s ON s.id = q.section_id ";
+        $sSql .= "LEFT JOIN first_answers fa ON fa.user_id = u.id AND fa.question_id = q.id ";
+        $sSql .= "WHERE u.class_id = :class_id AND u.is_admin = 0 AND u.is_teacher = 0 ";
+        $sSql .= "AND s.chapter_id = :chapter_id ";
+        $sSql .= "ORDER BY u.id ASC, s.order_number ASC, s.id ASC, q.order_number ASC, q.id ASC";
+
+        $stmh = $pdo->prepare($sSql);
+        $stmh->bindValue(':class_id',   $class_id,   PDO::PARAM_INT);
+        $stmh->bindValue(':chapter_id', $chapter_id, PDO::PARAM_INT);
+        $stmh->execute();
+        return $stmh->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $Exception) {
+        dbError(__FUNCTION__, $Exception);
+        return [];
+    }
+}
+
+//**************************************************
 // クラスに所属する一般ユーザー（学生）の一覧取得
 // 管理者・教員アカウントは集計対象外のため除く
 //**************************************************

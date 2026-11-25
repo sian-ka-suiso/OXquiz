@@ -35,7 +35,7 @@
                     <select name="class_id">
                         <option value="">選択してください</option>
                         <?php foreach ($classes as $class): ?>
-                        <option value="<?= V2H($class['id']) ?>" <?= (string)$class_id === (string)$class['id'] ? 'selected' : '' ?>><?= V2H($class['id']) ?>：<?= V2H($class['class_name']) ?></option>
+                        <option value="<?= V2H($class['id']) ?>" <?= (string)$class_id === (string)$class['id'] ? 'selected' : '' ?>><?= V2H($class['class_name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </label>
@@ -48,6 +48,54 @@
         <?php endif; ?>
 
         <?php if ($selected_class !== null): ?>
+        <!-- 出力ボタン（アカウント一覧が長くなっても探さなくて済むよう、一覧より上に置く） -->
+        <div class="admin-panel export-panel">
+            <p class="panel-heading">📥 Excelで出力するチャプターを選んでください</p>
+            <?php if (isset($arrErr['chapter_ids'])): ?>
+            <p class="err"><?= V2H($arrErr['chapter_ids']) ?></p>
+            <?php endif; ?>
+            <?php if (empty($chapters)): ?>
+            <p class="toolbar-hint">チャプターが登録されていません</p>
+            <?php else: ?>
+            <form action="../ctrl_admin/export.php" method="post" id="export-form">
+                <input type="hidden" name="class_id" value="<?= V2H($selected_class['id']) ?>">
+                <input type="hidden" name="export" value="1">
+                <div class="export-chapter-list">
+                    <?php foreach ($chapters as $chapter): ?>
+                    <label class="chapter-check">
+                        <input type="checkbox" name="chapter_ids[]" value="<?= V2H($chapter['id']) ?>" <?= in_array((string)$chapter['id'], $chapter_ids, true) ? 'checked' : '' ?>>
+                        <span><?= V2H($chapter['name']) ?></span>
+                    </label>
+                    <?php endforeach; ?>
+                </div>
+                <div class="export-actions">
+                    <button type="button" class="btn btn-secondary" id="toggle-all" title="すべてのチャプターを選択／解除します">すべて選択</button>
+                    <button type="submit" class="btn btn-export" title="選択したチャプターをExcelファイルで出力します">📥 選択したチャプターを出力</button>
+                </div>
+            </form>
+            <p class="toolbar-hint">1つ選んだ場合はExcelファイル、複数選んだ場合はチャプターごとのExcelファイルをまとめたZIPファイルでダウンロードされます</p>
+            <p class="toolbar-hint">シート構成：①アカウント一覧　②以降はセクションごとに「（最新）」「（初回）」の2枚ずつ（○正解・×不正解・－未回答、アカウントID順）</p>
+            <script>
+                // 「すべて選択」「すべて解除」の切り替え
+                (function () {
+                    const toggle = document.getElementById('toggle-all');
+                    const boxes = document.querySelectorAll('#export-form input[name="chapter_ids[]"]');
+                    const updateLabel = function () {
+                        const allChecked = Array.from(boxes).every(function (b) { return b.checked; });
+                        toggle.textContent = allChecked ? 'すべて解除' : 'すべて選択';
+                    };
+                    toggle.addEventListener('click', function () {
+                        const allChecked = Array.from(boxes).every(function (b) { return b.checked; });
+                        boxes.forEach(function (b) { b.checked = !allChecked; });
+                        updateLabel();
+                    });
+                    boxes.forEach(function (b) { b.addEventListener('change', updateLabel); });
+                    updateLabel();
+                })();
+            </script>
+            <?php endif; ?>
+        </div>
+
         <div class="admin-panel">
             <p class="panel-heading">出力するクラス</p>
             <table class="admin-form-table">
@@ -84,14 +132,6 @@
                     <?php endforeach; ?>
                     </tbody>
                 </table>
-            </div>
-
-            <div class="form-actions">
-                <form action="../ctrl_admin/export.php" method="post" class="inline-form">
-                    <input type="hidden" name="class_id" value="<?= V2H($selected_class['id']) ?>">
-                    <input type="hidden" name="export" value="1">
-                    <button type="submit" class="btn btn-primary" title="このクラスのデータをExcelファイルで出力します">📥 Excelで出力</button>
-                </form>
             </div>
         </div>
         <?php endif; ?>
