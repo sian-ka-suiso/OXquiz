@@ -100,11 +100,11 @@
             <p class="panel-heading">出力するクラス</p>
             <table class="admin-form-table">
                 <tr><th>クラスID</th><td class="field-value"><?= V2H($selected_class['id']) ?></td></tr>
-                <tr><th>クラス名</th><td class="field-value"><?= V2H($selected_class['class_name']) ?></td></tr>
+                <tr><th>授業名</th><td class="field-value"><?= V2H($selected_class['class_name']) ?></td></tr>
                 <tr><th>年度</th><td class="field-value"><?= V2H($selected_class['year']) ?></td></tr>
                 <tr><th>学期</th><td class="field-value"><?= V2H($selected_class['semester']) ?></td></tr>
                 <tr><th>曜日・時限</th><td class="field-value"><?= V2H($selected_class['date']) ?></td></tr>
-                <tr><th>所属人数</th><td class="field-value"><?= count($class_users) ?>人</td></tr>
+                <tr><th>登録アカウント数</th><td class="field-value"><?= count($class_users) ?>人</td></tr>
             </table>
 
             <p class="panel-heading">出力対象のアカウント</p>
