@@ -202,7 +202,7 @@ function makeFileName(string $name){
 
 // メールアドレスから学籍番号を取り出す（学生以外のアドレスは null）
 function extractStudentId(string $email){
-    if (preg_match('/^[a-z](\d{7})@st\.kanazawa-it\.ac\.jp$/i', $email, $m)) {
+    if (preg_match('/^[a-z](\d{7})@.*\.ac\.jp$/i', $email, $m)) {
         return $m[1];
     }
     return null;
