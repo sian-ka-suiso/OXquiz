@@ -173,6 +173,10 @@ body {
     width: 90px;
 }
 
+.search-form .search-email {
+    width: 180px;
+}
+
 .search-err {
     margin: -10px 0 14px;
 }
