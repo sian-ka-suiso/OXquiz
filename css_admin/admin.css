@@ -669,6 +669,136 @@ body {
     pointer-events: none;
 }
 
+/* ---------- トップページ：Excel出力（DB編集カードとは別枠） ---------- */
+.menu-section-label {
+    margin-top: 34px;
+    padding-top: 18px;
+    border-top: 1px solid var(--adm-border);
+}
+
+.export-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 22px;
+    background: var(--adm-success-soft);
+    border: 1.5px solid var(--adm-success);
+    border-radius: var(--adm-radius);
+    box-shadow: var(--adm-shadow);
+    text-decoration: none;
+    color: var(--adm-text);
+    transition: border-color .15s ease, transform .1s ease;
+}
+
+.export-card:hover {
+    border-color: var(--adm-success-dark);
+    transform: translateY(-2px);
+}
+
+.export-card-icon {
+    font-size: 28px;
+}
+
+.export-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.export-card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--adm-success-dark);
+}
+
+.export-card-desc {
+    font-size: 12.5px;
+    color: var(--adm-text-soft);
+}
+
+.export-card-arrow {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--adm-success-dark);
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    .export-card {
+        flex-wrap: wrap;
+    }
+    .export-card-arrow {
+        margin-left: 0;
+    }
+}
+
+/* ---------- Excel出力ページ：チャプター選択ボタン ---------- */
+.export-panel {
+    border-color: var(--adm-success);
+}
+
+.export-chapter-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+/* チャプターのチェックボックス（ラベル全体をクリックできるタグ型） */
+.chapter-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    background: var(--adm-surface);
+    border: 1.5px solid var(--adm-border-strong);
+    border-radius: var(--adm-radius-sm);
+    cursor: pointer;
+    user-select: none;
+    transition: background .15s ease, border-color .15s ease;
+}
+
+.chapter-check:hover {
+    border-color: var(--adm-success);
+}
+
+.chapter-check input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--adm-success);
+    cursor: pointer;
+}
+
+/* 選択中は緑で強調 */
+.chapter-check:has(input:checked) {
+    background: var(--adm-success-soft);
+    border-color: var(--adm-success);
+    color: var(--adm-success-dark);
+}
+
+.export-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.btn-export {
+    background: var(--adm-success);
+    border-color: var(--adm-success);
+    color: #fff;
+}
+.btn-export:hover {
+    background: var(--adm-success-dark);
+    border-color: var(--adm-success-dark);
+}
+
 /* ---------- ログイン画面 ---------- */
 .login-page {
     min-height: 100vh;

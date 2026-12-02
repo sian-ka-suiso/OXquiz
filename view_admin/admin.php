@@ -50,6 +50,17 @@
                 <span class="menu-card-desc">解説の一覧・追加・編集・削除</span>
             </a>
         </div>
+
+        <!-- Excel出力はDBの編集ではないため、カード一覧とは分けて置く -->
+        <p class="admin-description menu-section-label">データを出力する</p>
+        <a class="export-card" href="../ctrl_admin/export.php" title="担当クラスの進捗状況・初回の解答をExcelファイルで出力できます">
+            <span class="export-card-icon">📊</span>
+            <span class="export-card-body">
+                <span class="export-card-title">Excel出力</span>
+                <span class="export-card-desc">クラス・チャプターごとに、回答の進捗状況と初回の解答を出力します</span>
+            </span>
+            <span class="export-card-arrow">出力ページへ →</span>
+        </a>
     </div>
 </body>
 </html>
