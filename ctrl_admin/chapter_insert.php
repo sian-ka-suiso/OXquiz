@@ -54,7 +54,7 @@ if ($step == 1) {
         $arrErr['order_number'] = "表示順番号は半角数字で入力してください";
     } elseif (checkOrder($order_number)) {
         // checkChapterName() が true なら既存order番号あり
-        $arrErr['order_number'] = "このorder番号は既に存在します";
+        $arrErr['order_number'] = "この表示順番号は既に存在します";
     }
 
     // エラーがなければセッションにデータを保存し、ステップ2へ
