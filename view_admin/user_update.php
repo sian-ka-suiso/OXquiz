@@ -27,6 +27,7 @@
                         <tr><th>アカウント名</th><td class="field-value"><?php echo htmlspecialchars($user_name); ?></td></tr>
                         <tr><th>管理者フラグ</th><td class="field-value"><?php echo htmlspecialchars($is_admin); ?></td></tr>
                         <tr><th>教員フラグ</th><td class="field-value"><?php echo htmlspecialchars($is_teacher); ?></td></tr>
+                        <tr><th>クラス</th><td class="field-value"><?php echo htmlspecialchars($class_label); ?></td></tr>
                     </table>
                 </div>
                 <div>
@@ -52,6 +53,16 @@
                                     <select name="is_teacher">
                                         <option value="0" <?= $is_teacher == 0 ? 'selected' : '' ?>>一般（０）</option>
                                         <option value="1" <?= $is_teacher == 1 ? 'selected' : '' ?>>教員（１）</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>クラス</th>
+                                <td>
+                                    <select name="class_id">
+                                        <?php foreach ($classOptions as $value => $label): ?>
+                                        <option value="<?= htmlspecialchars($value) ?>" <?= (string)$class_id === (string)$value ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
+                                        <?php endforeach; ?>
                                     </select>
                                 </td>
                             </tr>
