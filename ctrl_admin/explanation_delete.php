@@ -18,7 +18,7 @@
 // 権限チェック（管理者のみ）
 //**************************************************
     if(empty($_SESSION['admin_is_admin'])){
-        header("location: evaluation.php"); // チャプター一覧に戻す
+        header("location: explanation.php"); // チャプター一覧に戻す
         exit();
     }
 //**************************************************

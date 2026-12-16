@@ -745,6 +745,159 @@ function deleteExplanation($id){
     }
 }
 ####################################################################################
+### マスナビ管理
+####################################################################################
+//**************************************************
+// チャプター一覧取得（検索・並び替え付き、管理ページ用）
+//**************************************************
+function getMathnavList($search_link_url = "") {
+    $pdo = db_connect();
+
+    try {
+        $sSql = "SELECT * FROM mathnav_table";
+
+        if ($search_link_url !== "") {
+            $sSql .= " WHERE link_url = :link_url";
+        }
+
+        $stmh = $pdo->prepare($sSql);
+
+        if ($search_link_url !== "") {
+            $stmh->bindValue(':link_url', $search_link_url, PDO::PARAM_STR);
+        }
+
+        $stmh->execute();
+        return $stmh->fetchAll(PDO::FETCH_ASSOC);
+
+    } catch (PDOException $Exception) {
+        dbError(__FUNCTION__, $Exception);
+        return [];
+    }
+}
+//**************************************************
+// クエスチョンID存在確認
+//**************************************************
+function checkMathnavQue($question_id) {
+    $pdo = db_connect();
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM question_table WHERE id = :question_id");
+    $stmt->bindValue(':question_id', $question_id, PDO::PARAM_STR);
+    $stmt->execute();
+    $count = $stmt->fetchColumn();
+    return $count > 0; // true = 存在する
+}
+//**************************************************
+// MathNavi ID存在確認
+//**************************************************
+function checkMathnavId($mathnav_id) {
+    $pdo = db_connect();
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM mathnav_table WHERE id = :mathnav_id");
+    $stmt->bindValue(':mathnav_id', $mathnav_id, PDO::PARAM_STR);
+    $stmt->execute();
+    $count = $stmt->fetchColumn();
+    return $count > 0; // true = 存在する
+}
+//**************************************************
+// 表示順重複確認
+//**************************************************
+function existsQuestionMathnavOrder($question_id, $order_number) {
+    $pdo = db_connect();
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM question_mathnav WHERE question_id = :question_id AND order_number = :order_number");
+    $stmt->bindValue(':question_id', $question_id, PDO::PARAM_STR);
+    $stmt->bindValue(':order_number', $order_number, PDO::PARAM_STR);
+    $stmt->execute();
+    $count = $stmt->fetchColumn();
+    return $count > 0; // true = 重複している
+}
+//**************************************************
+// MathNavi新規登録
+//**************************************************
+function insertMathnav($pdo, $link_name, $link_url) {
+    try {
+        // 最大ID＋1を取得
+        $sql = "SELECT COALESCE(MAX(id), 0) + 1 FROM mathnav_table";
+        $stmh = $pdo->prepare($sql);
+        $stmh->execute();
+        $new_id = $stmh->fetchColumn();
+
+        // 新しいIDを指定して登録
+        $sql = "INSERT INTO mathnav_table (id, link_name, link_url)
+                VALUES (:id, :link_name, :link_url)";
+        $stmh = $pdo->prepare($sql);
+        $stmh->bindValue(':id', $new_id, PDO::PARAM_INT);
+        $stmh->bindValue(':link_name', $link_name, PDO::PARAM_STR);
+        $stmh->bindValue(':link_url', $link_url, PDO::PARAM_STR);
+        $stmh->execute();
+
+        return $new_id;
+
+    } catch (PDOException $Exception) {
+        dbError(__FUNCTION__, $Exception);
+        return false;
+    }
+}
+//**************************************************
+// QuestionとMathNaviの紐づけ登録
+//**************************************************
+function insertQuestionMathnav($pdo, $question_id, $mathnav_id, $order_number) {
+    try {
+        // 最大ID＋1を取得
+        $sql = "SELECT COALESCE(MAX(id), 0) + 1 FROM question_mathnav";
+        $stmh = $pdo->prepare($sql);
+        $stmh->execute();
+        $new_id = $stmh->fetchColumn();
+
+        // 新しいIDを指定して登録
+        $sql = "INSERT INTO question_mathnav (id, question_id, mathnav_id, order_number)
+                VALUES (:id, :question_id, :mathnav_id, :order_number)";
+        $stmh = $pdo->prepare($sql);
+        $stmh->bindValue(':id', $new_id, PDO::PARAM_INT);
+        $stmh->bindValue(':question_id', $question_id, PDO::PARAM_INT);
+        $stmh->bindValue(':mathnav_id', $mathnav_id, PDO::PARAM_INT);
+        $stmh->bindValue(':order_number', $order_number, PDO::PARAM_INT);
+        $stmh->execute();
+
+        return true;
+
+    } catch (PDOException $Exception) {
+        dbError(__FUNCTION__, $Exception);
+        return false;
+    }
+}
+//**************************************************
+// 問題更新（管理ページ用）
+//**************************************************
+function updateMathnav($id, $link_name, $link_url) {
+    $pdo = db_connect();
+    try {
+        $sql = "UPDATE Mathnav_table SET link_name = :link_name, link_url = :link_url WHERE id = :id";
+        $stmh = $pdo->prepare($sql);
+        $stmh->bindValue(':id', $id, PDO::PARAM_STR);
+        $stmh->bindValue(':link_name', $link_name, PDO::PARAM_STR);
+        $stmh->bindValue(':link_url', $link_url, PDO::PARAM_STR);
+        $stmh->execute();
+        return true;
+    } catch (PDOException $Exception) {
+        dbError(__FUNCTION__, $Exception);
+        return false;
+    }
+}
+//**************************************************
+// 問題削除（管理ページ用）
+//**************************************************
+function deleteMathnav($id){
+    $pdo = db_connect();
+    try {
+        $sql = "DELETE FROM Mathnav_table WHERE id = :id";
+        $stmh = $pdo->prepare($sql);
+        $stmh->bindValue(':id', $id,  PDO::PARAM_INT);
+        $stmh->execute();
+        return true;
+    } catch (PDOException $Exception) {
+        error_log("PDO Error in " . __FUNCTION__ . ": " . $Exception->getMessage());
+        return false;
+    }
+}    
+####################################################################################
 ### ダッシュボード
 ####################################################################################
 //**************************************************
