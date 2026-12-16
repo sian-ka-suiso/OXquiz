@@ -70,11 +70,11 @@
                 </div>
                 <div class="export-actions">
                     <button type="button" class="btn btn-secondary" id="toggle-all" title="すべてのチャプターを選択／解除します">すべて選択</button>
-                    <button type="submit" class="btn btn-export" title="選択したチャプターをExcelファイルで出力します">📥 選択したチャプターを出力</button>
+                    <button type="submit" class="btn btn-export" title="選択したチャプターをExcelファイルで出力します">📥 選択したチャプターのデータを出力</button>
                 </div>
             </form>
             <p class="toolbar-hint">1つ選んだ場合はExcelファイル、複数選んだ場合はチャプターごとのExcelファイルをまとめたZIPファイルでダウンロードされます</p>
-            <p class="toolbar-hint">シート構成：①アカウント一覧　②以降はセクションごとに「（最新）」「（初回）」の2枚ずつ（○正解・×不正解・－未回答、アカウントID順）</p>
+            <p class="toolbar-hint">シート構成：1枚目はアカウント一覧、2枚目以降はセクションごとに「（最新）」「（初回）」の2シートずつ（〇：正解、✕：不正解、－：未回答。アカウントIDの順で出力）</p>
             <script>
                 // 「すべて選択」「すべて解除」の切り替え
                 (function () {

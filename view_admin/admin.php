@@ -57,7 +57,7 @@
             <span class="export-card-icon">📊</span>
             <span class="export-card-body">
                 <span class="export-card-title">Excel出力</span>
-                <span class="export-card-desc">クラス・チャプターごとに、回答の進捗状況と初回の解答を出力します</span>
+                <span class="export-card-desc">クラス・チャプターごとに、最新の解答状況と初回の解答を出力します。</span>
             </span>
             <span class="export-card-arrow">出力ページへ →</span>
         </a>
