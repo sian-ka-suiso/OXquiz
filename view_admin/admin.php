@@ -45,9 +45,14 @@
                 <span class="menu-card-desc">問の一覧・追加・編集・削除</span>
             </a>
             <a class="menu-card" href="../ctrl_admin/explanation.php" title="解説（Explanation）の一覧確認・追加">
-                <span class="menu-card-icon">📕</span>
+                <span class="menu-card-icon">📓</span>
                 <span class="menu-card-title">解説</span>
                 <span class="menu-card-desc">解説の一覧・追加・編集・削除</span>
+            </a>
+            <a class="menu-card" href="../ctrl_admin/mathnav.php" title="マスナビ（mathnav）の一覧確認・追加">
+                <span class="menu-card-icon">📚</span>
+                <span class="menu-card-title">マスナビ</span>
+                <span class="menu-card-desc">マスナビの一覧・追加・編集・削除</span>
             </a>
         </div>
 
