@@ -74,8 +74,10 @@ function getRoleLabels(array $user): array {
 // $search_id : ID検索（空なら条件なし）
 // $role      : ロール検索 'admin' / 'teacher' / 'general'（空なら条件なし）
 // $sort      : 並び順 'id_asc' / 'id_desc'
+// $class_id  : クラスID検索（空なら条件なし／'none' なら所属なし）
+// $email     : メールアドレスの部分一致検索（空なら条件なし）
 //**************************************************
-function getUsers($search_id = "", $role = "", $sort = "id_asc"){
+function getUsers($search_id = "", $role = "", $sort = "id_asc", $class_id = "", $email = ""){
     $pdo = db_connect();
     try {
         $where = [];
@@ -83,7 +85,21 @@ function getUsers($search_id = "", $role = "", $sort = "id_asc"){
 
         if ($search_id !== "") {
             $where[] = "id = :id";
-            $params[':id'] = (int)$search_id;
+            $params[':id'] = [(int)$search_id, PDO::PARAM_INT];
+        }
+
+        if ($class_id === "none") {
+            // 所属なしは 0 で登録されるが、古いデータの NULL も対象にする
+            $where[] = "(class_id = 0 OR class_id IS NULL)";
+        } elseif ($class_id !== "") {
+            $where[] = "class_id = :class_id";
+            $params[':class_id'] = [(int)$class_id, PDO::PARAM_INT];
+        }
+
+        if ($email !== "") {
+            // LIKE の特殊文字（% _ \）は文字そのものとして扱う
+            $where[] = "email LIKE :email";
+            $params[':email'] = ['%' . addcslashes($email, '%_\\') . '%', PDO::PARAM_STR];
         }
 
         if ($role === "admin") {
@@ -109,8 +125,8 @@ function getUsers($search_id = "", $role = "", $sort = "id_asc"){
         $sSql .= " ORDER BY " . $orderBy;
 
         $stmh = $pdo->prepare($sSql);
-        foreach ($params as $key => $value) {
-            $stmh->bindValue($key, $value, PDO::PARAM_INT);
+        foreach ($params as $key => [$value, $type]) {
+            $stmh->bindValue($key, $value, $type);
         }
         $stmh->execute();
         return $stmh->fetchAll(PDO::FETCH_ASSOC);
@@ -121,15 +137,17 @@ function getUsers($search_id = "", $role = "", $sort = "id_asc"){
 }
 //**************************************************
 // ユーザー更新（管理ページ用）
+// $class_id : 所属クラスID（所属なしは 0）
 //**************************************************
-function updateUser(int $id, int $is_admin, int $is_teacher) {
+function updateUser(int $id, int $is_admin, int $is_teacher, int $class_id) {
     $pdo = db_connect();
     try {
-        $sql = "UPDATE user_table SET is_admin = :is_admin, is_teacher = :is_teacher WHERE id = :id";
+        $sql = "UPDATE user_table SET is_admin = :is_admin, is_teacher = :is_teacher, class_id = :class_id WHERE id = :id";
         $stmh = $pdo->prepare($sql);
         $stmh->bindValue(':id', $id, PDO::PARAM_STR);
         $stmh->bindValue(':is_admin', $is_admin, PDO::PARAM_STR);
         $stmh->bindValue(':is_teacher', $is_teacher, PDO::PARAM_STR);
+        $stmh->bindValue(':class_id', $class_id, PDO::PARAM_INT);
         $stmh->execute();
         return true;
     } catch (PDOException $Exception) {
@@ -768,11 +786,6 @@ function getMathnavList($search_link_url = "") {
 
         $stmh->execute();
         return $stmh->fetchAll(PDO::FETCH_ASSOC);
-
-    } catch (PDOException $Exception) {
-        dbError(__FUNCTION__, $Exception);
-        return [];
-    }
 }
 //**************************************************
 // クエスチョンID存在確認
@@ -896,7 +909,112 @@ function deleteMathnav($id){
         error_log("PDO Error in " . __FUNCTION__ . ": " . $Exception->getMessage());
         return false;
     }
-}    
+}
+####################################################################################
+### Excel出力
+####################################################################################
+//**************************************************
+// クラス一覧取得（Excel出力のクラス選択用）
+// $teacher_id : 担当教員のユーザーID（空なら全クラス）
+//**************************************************
+function getClasses($teacher_id = ""){
+    $pdo = db_connect();
+    try {
+        $sSql = "SELECT c.id, c.class_name, c.year, c.semester, c.date, c.is_active FROM class_table c";
+        // 教員の場合のみ、担当クラスに絞り込む（管理者は全クラス）
+        if ($teacher_id !== "") {
+            $sSql .= " JOIN class_teacher ct ON ct.class_id = c.id WHERE ct.teacher_id = :teacher_id";
+        }
+        $sSql .= " ORDER BY c.id ASC";
+
+        $stmh = $pdo->prepare($sSql);
+        if ($teacher_id !== "") {
+            $stmh->bindValue(':teacher_id', (int)$teacher_id, PDO::PARAM_INT);
+        }
+        $stmh->execute();
+        return $stmh->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $Exception) {
+        dbError(__FUNCTION__, $Exception);
+        return [];
+    }
+}
+//**************************************************
+// 現在の回答状況取得（Excel出力 2枚目のシート用）
+// クラスの学生 × チャプター内の全問を組み合わせ、回答状況を付ける
+// 未回答の問は status などが NULL になる（LEFT JOIN）
+// 並び順：アカウントID → 節の表示順 → 問の表示順
+//**************************************************
+function getChapterAnswerStatus(int $class_id, int $chapter_id){
+    $pdo = db_connect();
+    try {
+        $sSql  = "SELECT u.id AS user_id, u.email, u.user_name, ";
+        $sSql .= "s.id AS section_id, s.name AS section_name, q.id AS question_id, ";
+        $sSql .= "uqs.status, uqs.attempt_count, uqs.last_answered_at ";
+        $sSql .= "FROM user_table u ";
+        $sSql .= "CROSS JOIN question_table q ";
+        $sSql .= "JOIN section_table s ON s.id = q.section_id ";
+        $sSql .= "LEFT JOIN user_question_status uqs ON uqs.user_id = u.id AND uqs.question_id = q.id ";
+        $sSql .= "WHERE u.class_id = :class_id AND u.is_admin = 0 AND u.is_teacher = 0 ";
+        $sSql .= "AND s.chapter_id = :chapter_id ";
+        $sSql .= "ORDER BY u.id ASC, s.order_number ASC, s.id ASC, q.order_number ASC, q.id ASC";
+
+        $stmh = $pdo->prepare($sSql);
+        $stmh->bindValue(':class_id',   $class_id,   PDO::PARAM_INT);
+        $stmh->bindValue(':chapter_id', $chapter_id, PDO::PARAM_INT);
+        $stmh->execute();
+        return $stmh->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $Exception) {
+        dbError(__FUNCTION__, $Exception);
+        return [];
+    }
+}
+//**************************************************
+// 初回の解答取得（Excel出力 3枚目のシート用）
+// 組み合わせ方・並び順は getChapterAnswerStatus と同じ
+// 未回答の問は is_correct などが NULL になる（LEFT JOIN）
+//**************************************************
+function getChapterFirstAnswers(int $class_id, int $chapter_id){
+    $pdo = db_connect();
+    try {
+        $sSql  = "SELECT u.id AS user_id, u.email, u.user_name, ";
+        $sSql .= "s.id AS section_id, s.name AS section_name, q.id AS question_id, ";
+        $sSql .= "fa.is_correct, fa.answered_at ";
+        $sSql .= "FROM user_table u ";
+        $sSql .= "CROSS JOIN question_table q ";
+        $sSql .= "JOIN section_table s ON s.id = q.section_id ";
+        $sSql .= "LEFT JOIN first_answers fa ON fa.user_id = u.id AND fa.question_id = q.id ";
+        $sSql .= "WHERE u.class_id = :class_id AND u.is_admin = 0 AND u.is_teacher = 0 ";
+        $sSql .= "AND s.chapter_id = :chapter_id ";
+        $sSql .= "ORDER BY u.id ASC, s.order_number ASC, s.id ASC, q.order_number ASC, q.id ASC";
+
+        $stmh = $pdo->prepare($sSql);
+        $stmh->bindValue(':class_id',   $class_id,   PDO::PARAM_INT);
+        $stmh->bindValue(':chapter_id', $chapter_id, PDO::PARAM_INT);
+        $stmh->execute();
+        return $stmh->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $Exception) {
+        dbError(__FUNCTION__, $Exception);
+        return [];
+    }
+}
+
+//**************************************************
+// クラスに所属する一般ユーザー（学生）の一覧取得
+// 管理者・教員アカウントは集計対象外のため除く
+//**************************************************
+function getClassUsers(int $class_id){
+    $pdo = db_connect();
+    try {
+        $sSql = "SELECT id, email, user_name, created_at FROM user_table WHERE class_id = :class_id AND is_admin = 0 AND is_teacher = 0 ORDER BY id ASC";
+        $stmh = $pdo->prepare($sSql);
+        $stmh->bindValue(':class_id', $class_id, PDO::PARAM_INT);
+        $stmh->execute();
+        return $stmh->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $Exception) {
+        dbError(__FUNCTION__, $Exception);
+        return [];
+    }
+}
 ####################################################################################
 ### ダッシュボード
 ####################################################################################

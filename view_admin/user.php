@@ -35,6 +35,16 @@
                 <label>ID
                     <input type="text" name="search_id" value="<?= V2H($search_id) ?>" inputmode="numeric" placeholder="例：12" class="search-id">
                 </label>
+                <label>メール
+                    <input type="text" name="email" value="<?= V2H($search_email) ?>" placeholder="例：1234567" class="search-email">
+                </label>
+                <label>クラス
+                    <select name="class_id">
+                        <?php foreach ($classOptions as $value => $label): ?>
+                        <option value="<?= V2H($value) ?>" <?= $search_class === (string)$value ? 'selected' : '' ?>><?= V2H($label) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
                 <label>権限
                     <select name="role">
                         <?php foreach ($roleOptions as $value => $label): ?>
@@ -99,6 +109,7 @@
                             <input type="hidden" name="user_name" value="<?php echo V2H($user['user_name']); ?>">
                             <input type="hidden" name="is_admin" value="<?php echo V2H($user['is_admin']); ?>">
                             <input type="hidden" name="is_teacher" value="<?php echo V2H($user['is_teacher']); ?>">
+                            <input type="hidden" name="class_id" value="<?php echo V2H($user['class_id']); ?>">
                             <button type="submit" name="step" value="1" class="btn btn-small btn-edit" title="このアカウントの情報を編集します">✏️ 編集</button>
                         </form>
                         <form action="../ctrl_admin/user_delete.php" method="post" class="inline-form">
