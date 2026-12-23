@@ -29,12 +29,28 @@
     $user_name = isset($_POST['user_name']) ? $_POST['user_name'] : "";
     $is_admin = isset($_POST['is_admin']) ? $_POST['is_admin'] : "";
     $is_teacher = isset($_POST['is_teacher']) ? $_POST['is_teacher'] : "";
+    $class_id = isset($_POST['class_id']) ? $_POST['class_id'] : "";
     $step = isset($_POST['step']) ? $_POST['step'] : "";
+
+    // クラスの選択肢（0 は所属なし）
+    $classOptions = ['0' => '所属なし'];
+    foreach (getClasses() as $class) {
+        $classOptions[(string)$class['id']] = $class['id'] . '：' . $class['class_name'];
+    }
+    // 古いデータの NULL（空）は所属なしとして扱う
+    if ($class_id === "") { $class_id = "0"; }
+    // 変更前の表示用クラス名（存在しないクラスIDの場合はIDのみ表示）
+    $class_label = isset($classOptions[(string)$class_id]) ? $classOptions[(string)$class_id] : (string)$class_id;
 //**************************************************
 // 更新処理
 //**************************************************
     if($step == 2){
-        $update_check = updateUser($id, $is_admin, $is_teacher);
+        // 選択肢にないクラスIDでは更新しない
+        if (!is_string($class_id) || !isset($classOptions[$class_id])) {
+            header('Location: user.php');
+            exit();
+        }
+        $update_check = updateUser($id, $is_admin, $is_teacher, (int)$class_id);
         if($update_check){
             $step = "3";
         }

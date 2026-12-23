@@ -53,7 +53,7 @@
                         <td>
                             <select name="is_published">
                                 <option value="0" <?= $is_published == 0 ? 'selected' : '' ?>>非公開（０）</option>
-                                <option value="1" <?= $is_published == 1 ? 'selected' : '' ?>>公開中（１）</option>
+                                <option value="1" <?= $is_published == 1 ? 'selected' : '' ?>>公開（１）</option>
                             </select>
                         </td>
                     </tr>
