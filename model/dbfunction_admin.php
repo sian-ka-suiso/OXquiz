@@ -65,7 +65,6 @@ function getRoleLabels(array $user): array {
     if (empty($roles)) { $roles[] = ['label' => '一般', 'class' => 'badge-user']; }
     return $roles;
 }
-
 ####################################################################################
 ### ユーザー管理
 ####################################################################################
@@ -76,10 +75,7 @@ function getRoleLabels(array $user): array {
 // $sort      : 並び順 'id_asc' / 'id_desc'
 // $class_id  : クラスID検索（空なら条件なし／'none' なら所属なし）
 // $email     : メールアドレスの部分一致検索（空なら条件なし）
-// $class_id  : クラスID検索（空なら条件なし／'none' なら所属なし）
-// $email     : メールアドレスの部分一致検索（空なら条件なし）
 //**************************************************
-function getUsers($search_id = "", $role = "", $sort = "id_asc", $class_id = "", $email = ""){
 function getUsers($search_id = "", $role = "", $sort = "id_asc", $class_id = "", $email = ""){
     $pdo = db_connect();
     try {
@@ -88,21 +84,6 @@ function getUsers($search_id = "", $role = "", $sort = "id_asc", $class_id = "",
 
         if ($search_id !== "") {
             $where[] = "id = :id";
-            $params[':id'] = [(int)$search_id, PDO::PARAM_INT];
-        }
-
-        if ($class_id === "none") {
-            // 所属なしは 0 で登録されるが、古いデータの NULL も対象にする
-            $where[] = "(class_id = 0 OR class_id IS NULL)";
-        } elseif ($class_id !== "") {
-            $where[] = "class_id = :class_id";
-            $params[':class_id'] = [(int)$class_id, PDO::PARAM_INT];
-        }
-
-        if ($email !== "") {
-            // LIKE の特殊文字（% _ \）は文字そのものとして扱う
-            $where[] = "email LIKE :email";
-            $params[':email'] = ['%' . addcslashes($email, '%_\\') . '%', PDO::PARAM_STR];
             $params[':id'] = [(int)$search_id, PDO::PARAM_INT];
         }
 
@@ -145,8 +126,6 @@ function getUsers($search_id = "", $role = "", $sort = "id_asc", $class_id = "",
         $stmh = $pdo->prepare($sSql);
         foreach ($params as $key => [$value, $type]) {
             $stmh->bindValue($key, $value, $type);
-        foreach ($params as $key => [$value, $type]) {
-            $stmh->bindValue($key, $value, $type);
         }
         $stmh->execute();
         return $stmh->fetchAll(PDO::FETCH_ASSOC);
@@ -158,19 +137,15 @@ function getUsers($search_id = "", $role = "", $sort = "id_asc", $class_id = "",
 //**************************************************
 // ユーザー更新（管理ページ用）
 // $class_id : 所属クラスID（所属なしは 0）
-// $class_id : 所属クラスID（所属なしは 0）
 //**************************************************
-function updateUser(int $id, int $is_admin, int $is_teacher, int $class_id) {
 function updateUser(int $id, int $is_admin, int $is_teacher, int $class_id) {
     $pdo = db_connect();
     try {
-        $sql = "UPDATE user_table SET is_admin = :is_admin, is_teacher = :is_teacher, class_id = :class_id WHERE id = :id";
         $sql = "UPDATE user_table SET is_admin = :is_admin, is_teacher = :is_teacher, class_id = :class_id WHERE id = :id";
         $stmh = $pdo->prepare($sql);
         $stmh->bindValue(':id', $id, PDO::PARAM_STR);
         $stmh->bindValue(':is_admin', $is_admin, PDO::PARAM_STR);
         $stmh->bindValue(':is_teacher', $is_teacher, PDO::PARAM_STR);
-        $stmh->bindValue(':class_id', $class_id, PDO::PARAM_INT);
         $stmh->bindValue(':class_id', $class_id, PDO::PARAM_INT);
         $stmh->execute();
         return true;
