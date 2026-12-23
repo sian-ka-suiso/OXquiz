@@ -26,42 +26,17 @@
 //**************************************************
 if ($mathnav_insert && !empty($_SESSION['admin_is_admin'])) {
 
-    $pdo = db_connect();
+    $insert_check = insertMathnavTransation(
+        $_SESSION['question_id'],
+        $_SESSION['link_name'],
+        $_SESSION['link_url']
+    );
 
-    try {
-        $pdo->beginTransaction();
-
-        if ($_SESSION['is_new_link']) {
-            $mathnav_id = insertMathnav(
-                $pdo,
-                $_SESSION['link_name'],
-                $_SESSION['link_url']
-            );
-
-            if ($mathnav_id === false) {
-                throw new RuntimeException("MathNaviの登録に失敗しました");
-            }
-        } else {
-            $mathnav_id = $_SESSION['mathnav_id'];
-        }
-
-        $insert_check = insertQuestionMathnav(
-            $pdo,
-            $_SESSION['question_id'],
-            $mathnav_id,
-            $_SESSION['order_number']
-        );
-
-        if (!$insert_check) {
-            throw new RuntimeException("紐づけ情報の登録に失敗しました");
-        }
-
-        $pdo->commit();
+    if ($insert_check) {
 
         unset(
             $_SESSION['question_id'],
             $_SESSION['mathnav_id'],
-            $_SESSION['order_number'],
             $_SESSION['link_name'],
             $_SESSION['link_url'],
             $_SESSION['is_new_link']
@@ -70,13 +45,8 @@ if ($mathnav_insert && !empty($_SESSION['admin_is_admin'])) {
         header("Location:../ctrl_admin/mathnav.php");
         exit();
 
-    } catch (Throwable $Exception) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-
-        error_log($Exception->getMessage());
-        exit("登録処理に失敗しました" . $Exception->getMessage());
+    } else {
+        exit("登録処理に失敗しました");
     }
 }
 //**************************************************
